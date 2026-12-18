@@ -1,11 +1,15 @@
-[English](README.md) | [Türkçe](README.tr.md)
+[🇬🇧 English](README.md) | [🇹🇷 Türkçe](README.tr.md)
 
-# Mobil AI Test Otomasyonu — Mimari Vaka Çalışması
+---
 
-![Rol](https://img.shields.io/badge/Rol-Staff%20%2F%20Senior%20QA%20Mimar%C4%B1-0F172A?style=flat-square)
-![Odak](https://img.shields.io/badge/Odak-AI%20Test%20G%C3%BCvenilirli%C4%9Fi%20%26%20Koruma%20Katmanlar%C4%B1-6B46C1?style=flat-square)
-![Teknolojiler](https://img.shields.io/badge/Y%C4%B1%C4%9F%C4%B1n-Maestro%20%7C%20Appium%202.x%20%7C%20Python%20%7C%20PowerShell-2563EB?style=flat-square)
-![Depo Türü](https://img.shields.io/badge/Depo%20T%C3%BCr%C3%BC-Herkese%20A%C3%A7%C4%B1k%20Mimari%20Vaka%20%C3%87al%C4%B1%C5%9Fmas%C4%B1-059669?style=flat-square)
+# 📱 Mobil AI Test Otomasyonu — Mimari Vaka Çalışması
+> **Kurumsal QA Koruma Katmanları, İki Katmanlı Yalancı-PASS Kapısı ve Çoklu Proje Repo Fabrikası**
+
+[![Rol: Staff / Senior QA Mimarı](https://img.shields.io/badge/Rol-Staff%20%2F%20Senior%20QA%20Mimar%C4%B1-0F172A?style=flat-square)](#)
+[![Odak: AI Test Güvenilirliği ve Koruma Katmanları](https://img.shields.io/badge/Odak-AI%20Test%20G%C3%BCvenilirli%C4%9Fi%20%26%20Koruma%20Katmanlar%C4%B1-0F766E?style=flat-square)](#)
+[![Yığın: Maestro | Appium 2.x | Python | PowerShell](https://img.shields.io/badge/Y%C4%B1%C4%9F%C4%B1n-Maestro%20%7C%20Appium%202.x%20%7C%20Python%20%7C%20PowerShell-2563EB?style=flat-square)](#)
+[![Standart: ISTQB CTFL](https://img.shields.io/badge/Standart-ISTQB%C2%AE%20CTFL-0F766E?style=flat-square)](#)
+[![Depo Türü: Herkese Açık Mimari Vaka Çalışması](https://img.shields.io/badge/Depo%20T%C3%BCr%C3%BC-Herkese%20A%C3%A7%C4%B1k%20Mimari%20Vaka%20%C3%87al%C4%B1%C5%9Fmas%C4%B1-059669?style=flat-square)](#)
 
 > **Kapsam ve Fikri Mülkiyet Notu:** Bu herkese açık depo, yalnızca mimari kararları ve mühendislik çözümlerini anlatan bir vaka çalışmasıdır (case study). Kurumsal özel mülkiyet olan çekirdek prompt/erişilebilirlik motoru (`framework/`), kaynak kodlar ve müşteri uygulamalarına ait test içerikleri gizlilik ve fikri mülkiyet kuralları gereği hariç tutulmuştur.
 
@@ -25,9 +29,33 @@ Bu vaka çalışması; söz konusu üç problemi uçtan uca çözmek için kurgu
 
 ## 2. Mimari
 
-<!-- TODO: Mimari diyagram buraya eklenecektir -->
+```mermaid
+flowchart TB
+    subgraph Factory["1. Çoklu Proje Repo Fabrikası"]
+        TPL["📦 Ana Otomasyon Şablonu"] --> GEN["🏗️ Çapraz-Platform Repo Üreticisi (create-project.py)"]
+        GEN --> ISO["🔒 İzole Proje Reposu (TODO Yer Tutucular + Kurulum Betikleri)"]
+    end
 
-> _Mimari diyagram: yer tutucu (placeholder) — bir sonraki adımda birlikte eklenecektir._
+    subgraph Exec["2. Senaryo Üretimi ve Cihaz Koşumu"]
+        ISO --> CAT["🗂️ Çalışma Zamanı Seçici Kataloğu (clickable=true üzerinde id: + text:)"]
+        CAT --> LLM_AUTH["🤖 AI / LLM: Akış Yazımı (Explore ve Verify Sözleşmesi)"]
+        LLM_AUTH --> RUN["📱 Cihaz Koşucusu (API 35 GPU Host + Akıllı ADB Filtresi + Kilit Temizleyici)"]
+        RUN --> ART["📸 Ekran Görüntüleri + JUnit XML + UI Hiyerarşisi"]
+    end
+
+    subgraph Gate["3. İki Katmanlı Yalancı-PASS Önleme Kapısı"]
+        ART --> L1["🛡️ Katman 1: Deterministik Statik ve Pillow Piksel Denetimi (audit-flow.py)"]
+        L1 -- "0 Bulgu" --> L2["🧠 AI / LLM: Katman 2 Salt-Okunur Görsel ve Mutasyon Denetimi (/verify-run)"]
+        L1 -- "Statik / Siyah Kare Hatası" --> REJ["🚫 FAILED_AUDIT"]
+        L2 -- "CONFIRMED PASS" --> RPT["📊 Allure HTML ve Xray Cloud JSON Çıktıları"]
+        L2 -- "FALSE PASS RISK / FAIL" --> REJ
+    end
+
+    classDef aiNode fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0f172a
+    class LLM_AUTH,L2 aiNode
+```
+
+*Not: Mavi ile vurgulanan düğümler (`AI / LLM: Akış Yazımı` ve `AI / LLM: Katman 2 Salt-Okunur Görsel ve Mutasyon Denetimi`) yapay zeka destekli aşamaları; diğer düğümler ise deterministik repo izolasyonu, cihaz koşum sertleştirmesi, statik/piksel kuralları ve yapılandırılmış test raporlama katmanlarını temsil eder.*
 
 ---
 
@@ -127,19 +155,18 @@ Yeni gelen her ürün için ana şablonun içine klasör yığmak yerine, çapra
 
 ---
 
-## 8. Ekran Görüntüleri ve Görsel Kanıtlar
+## 8. Görsel Kanıtlar ve Canlı İnceleme
 
-<!-- Anonimleştirilmiş ekran görüntülerini assets/ altına ekleyip aşağıda referans verebilirsiniz -->
-
-* `assets/` — Anonimleştirilmiş görsel kanıtlar için hazır yer tutucu klasörü:
-  * `assets/emulator-run.png` *(yer tutucu — Android API 35 emülatörü üzerinde doğrulanmış katalog akışı)*
-  * `assets/studio-vs-id-locator.png` *(yer tutucu — çalışma zamanı hiyerarşisi ve `id:` + `text:` seçici doğrulaması)*
-  * `assets/audit-report.png` *(yer tutucu — `audit-flow.py` ve `/verify-run` denetim raporu çıktısı)*
-  * `assets/repo-factory.png` *(yer tutucu — izole `<key>-ai-automation` repo üretim çıktısı)*
+Anonimleştirilmiş emülatör koşum görüntüleri, çalışma zamanı hiyerarşi kontrolleri ve denetim çıktıları yayımlandıkça `assets/` klasörü altında paylaşılacaktır. Çekirdek yürütme katmanı ve prompt/erişilebilirlik motoru (`framework/`) özel mülkiyet kapsamında olduğundan; emülatör koşumu, `audit-flow.py`, `/verify-run` ve çoklu proje repo üretimini kapsayan canlı teknik inceleme (walkthrough) mülakatlarda talep üzerine gerçekleştirilebilir.
 
 ---
 
-## Geliştirici
+## 👤 Yazar ve Canlı Demo Talebi
 
-**Murat Puralıgil**
-Senior / Staff QA & Mobil Test Otomasyon Mühendisi
+**Murat Puralıgil** — Staff Software QA Engineer | ISTQB® CTFL | Test & Business Analysis | AI Agents & Automation
+
+- **E-posta:** [muratpuraligil@gmail.com](mailto:muratpuraligil@gmail.com)
+- **LinkedIn:** [linkedin.com/in/murat-puralıgil-720aa132](https://www.linkedin.com/in/murat-pural%C4%B1gil-720aa132)
+- **GitHub:** [github.com/muratpuraligil](https://github.com/muratpuraligil)
+
+> **Fikri Mülkiyet Bildirimi:** © 2026 Murat Puralıgil. Tüm Hakları Saklıdır. Bu depo yalnızca portföy ve teknik mülakat incelemesi amacıyla mimari dokümantasyon ve anonimleştirilmiş teknik örnekler içerir. Otomasyon koşucuları, prompt şablonları ve erişilebilirlik motorları özel mülkiyettir; talep üzerine canlı inceleme (walkthrough) yapılabilir.

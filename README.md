@@ -1,11 +1,15 @@
-[English](README.md) | [Türkçe](README.tr.md)
+[🇬🇧 English](README.md) | [🇹🇷 Türkçe](README.tr.md)
 
-# Mobile AI Test Automation — Architecture Case Study
+---
 
-![Role](https://img.shields.io/badge/Role-Staff%20%2F%20Senior%20QA%20Architect-0F172A?style=flat-square)
-![Focus](https://img.shields.io/badge/Focus-AI%20Test%20Reliability%20%26%20Guardrails-6B46C1?style=flat-square)
-![Stack](https://img.shields.io/badge/Stack-Maestro%20%7C%20Appium%202.x%20%7C%20Python%20%7C%20PowerShell-2563EB?style=flat-square)
-![Repo Type](https://img.shields.io/badge/Repo%20Type-Public%20Architecture%20Case%20Study-059669?style=flat-square)
+# 📱 Mobile AI Test Automation — Architecture Case Study
+> **Enterprise QA Guardrails, Two-Layer False-Pass Gate & Multi-Project Repo Factory**
+
+[![Role: Staff / Senior QA Architect](https://img.shields.io/badge/Role-Staff%20%2F%20Senior%20QA%20Architect-0F172A?style=flat-square)](#)
+[![Focus: AI Test Reliability & Guardrails](https://img.shields.io/badge/Focus-AI%20Test%20Reliability%20%26%20Guardrails-0F766E?style=flat-square)](#)
+[![Stack: Maestro | Appium 2.x | Python | PowerShell](https://img.shields.io/badge/Stack-Maestro%20%7C%20Appium%202.x%20%7C%20Python%20%7C%20PowerShell-2563EB?style=flat-square)](#)
+[![Standard: ISTQB CTFL](https://img.shields.io/badge/Standard-ISTQB%C2%AE%20CTFL-0F766E?style=flat-square)](#)
+[![Repo Type: Public Architecture Case Study](https://img.shields.io/badge/Repo%20Type-Public%20Architecture%20Case%20Study-059669?style=flat-square)](#)
 
 > **Scope & IP Notice:** This public repository is a documentation-only architecture case study. All proprietary source code, the shared enterprise prompt/accessibility core (`framework/`), and client-specific test artifacts are intentionally excluded to respect corporate intellectual property and client confidentiality.
 
@@ -25,9 +29,33 @@ This case study documents the engineering guardrails, two-layer audit pipeline, 
 
 ## 2. Architecture
 
-<!-- TODO: Architecture diagram will be added here -->
+```mermaid
+flowchart TB
+    subgraph Factory["1. Multi-Project Repo Factory"]
+        TPL["📦 Master Automation Template"] --> GEN["🏗️ Cross-Platform Repo Generator (create-project.py)"]
+        GEN --> ISO["🔒 Isolated Project Repo (TODO Placeholders + Bootstrap Scripts)"]
+    end
 
-> _Architecture diagram: placeholder — to be added in a dedicated iteration._
+    subgraph Exec["2. Authoring & Execution Pipeline"]
+        ISO --> CAT["🗂️ Runtime Selector Catalog (id: + text: on clickable=true)"]
+        CAT --> LLM_AUTH["🤖 AI / LLM: Flow Authoring (Explore vs. Verify Contract)"]
+        LLM_AUTH --> RUN["📱 Device Runner (API 35 GPU Host + Smart ADB Filter + Lock Cleaner)"]
+        RUN --> ART["📸 Screenshots + JUnit XML + UI Hierarchy"]
+    end
+
+    subgraph Gate["3. Two-Layer False-Pass Prevention Gate"]
+        ART --> L1["🛡️ Layer 1: Deterministic Static & Pillow Pixel Audit (audit-flow.py)"]
+        L1 -- "0 Findings" --> L2["🧠 AI / LLM: Layer 2 Read-Only Visual & Mutation Audit (/verify-run)"]
+        L1 -- "Static / Black-Frame Fail" --> REJ["🚫 FAILED_AUDIT"]
+        L2 -- "CONFIRMED PASS" --> RPT["📊 Allure HTML & Xray Cloud JSON Deliverables"]
+        L2 -- "FALSE PASS RISK / FAIL" --> REJ
+    end
+
+    classDef aiNode fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0f172a
+    class LLM_AUTH,L2 aiNode
+```
+
+*Note: Highlighted nodes (`AI / LLM: Flow Authoring` and `AI / LLM: Layer 2 Read-Only Visual & Mutation Audit`) represent the **AI / LLM-powered stages**, while the remaining nodes enforce deterministic repo isolation, device execution hardening, static/pixel rules, and structured test reporting.*
 
 ---
 
@@ -127,19 +155,18 @@ Rather than accumulating client directories inside a single template repository,
 
 ---
 
-## 8. Screenshots & Visual Proof
+## 8. Visual Evidence & Live Walkthrough
 
-<!-- Place sanitized screenshots inside assets/ and reference them below -->
-
-* `assets/` — Prepared placeholder directory for sanitized visual evidence:
-  * `assets/emulator-run.png` *(placeholder — verified catalog execution on Android API 35 emulator)*
-  * `assets/studio-vs-id-locator.png` *(placeholder — runtime view hierarchy and `id:` + `text:` selector verification)*
-  * `assets/audit-report.png` *(placeholder — `audit-flow.py` and `/verify-run` audit output)*
-  * `assets/repo-factory.png` *(placeholder — isolated `<key>-ai-automation` scaffolding output)*
+Sanitized emulator execution captures, runtime view-hierarchy checks, and audit reports are maintained under `assets/` as visual evidence is published. Because the core execution runtime and prompt/accessibility engine (`framework/`) remain proprietary, a full live walkthrough—covering emulator execution, `audit-flow.py`, `/verify-run`, and multi-project scaffolding—can be demonstrated during technical interviews upon request.
 
 ---
 
-## Author
+## 👤 Author & Live Walkthrough
 
-**Murat Puralıgil**
-Senior / Staff QA & Mobile Test Automation Engineer
+**Murat Puralıgil** — Staff Software QA Engineer | ISTQB® CTFL | Test & Business Analysis | AI Agents & Automation
+
+- **Email:** [muratpuraligil@gmail.com](mailto:muratpuraligil@gmail.com)
+- **LinkedIn:** [linkedin.com/in/murat-puralıgil-720aa132](https://www.linkedin.com/in/murat-pural%C4%B1gil-720aa132)
+- **GitHub:** [github.com/muratpuraligil](https://github.com/muratpuraligil)
+
+> **Intellectual Property Notice:** © 2026 Murat Puralıgil. All Rights Reserved. This repository contains architectural documentation and anonymized technical examples for portfolio and technical interview review only. Underlying automation runners, prompt templates, and accessibility engines are proprietary and available for live walkthrough upon request.
