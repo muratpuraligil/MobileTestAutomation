@@ -213,6 +213,12 @@ adb install -r demo/package/mda-2.3.0-27.apk
 
 > Koşum sonrası ekran görüntüleri ve debug hiyerarşi dosyaları `~/.maestro/tests/<son-koşum>/` altında saklanır.
 
+### 4.5. Doğrulanmış Koşum Ekran Görüntüsü
+
+Android API 35 (`QA_API_35`) üzerinde çalışan uçtan uca `sample-catalog.yaml` koşumu: `id:` + `text:` seçicili Maestro akışı, tümü geçen terminal doğrulamaları ve sepette adet `1` olarak doğrulanan `My Cart` ekranı.
+
+![Android API 35 emülatöründe doğrulanmış katalog koşumu](assets/emulator-run.png)
+
 ---
 
 ## 5. Yeni Proje Reposu Oluşturma (İzole Repo Modeli)

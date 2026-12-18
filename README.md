@@ -213,6 +213,12 @@ adb install -r demo/package/mda-2.3.0-27.apk
 
 > Post-run screenshots and debug hierarchy dumps are stored under `~/.maestro/tests/<latest-run>/`.
 
+### 4.5. Verified Execution Screenshot
+
+End-to-end `sample-catalog.yaml` execution on Android API 35 (`QA_API_35`) showing the Maestro flow (`id:` + `text:` selectors), passing terminal assertions, and the verified `My Cart` state with item count `1`.
+
+![Verified catalog execution on Android API 35 emulator](assets/emulator-run.png)
+
 ---
 
 ## 5. Creating a New Project Repository (Isolated Repo Model)
