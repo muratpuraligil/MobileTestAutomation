@@ -2,37 +2,67 @@
 
 ---
 
-# 📱 Mobile AI Test Automation — Architecture Case Study
-> **Enterprise QA Guardrails, Two-Layer False-Pass Gate & Multi-Project Repo Factory**
+# 📱 Mobile AI Test Automation — Master Guide & Architecture
+> **Maestro + Appium 2.x + AI Agent Mobile Test Automation Framework**
 
-[![Role: Staff / Senior QA Architect](https://img.shields.io/badge/Role-Staff%20%2F%20Senior%20QA%20Architect-0F172A?style=flat-square)](#)
-[![Focus: AI Test Reliability & Guardrails](https://img.shields.io/badge/Focus-AI%20Test%20Reliability%20%26%20Guardrails-0F766E?style=flat-square)](#)
 [![Stack: Maestro | Appium 2.x | Python | PowerShell](https://img.shields.io/badge/Stack-Maestro%20%7C%20Appium%202.x%20%7C%20Python%20%7C%20PowerShell-2563EB?style=flat-square)](#)
 [![Standard: ISTQB CTFL](https://img.shields.io/badge/Standard-ISTQB%C2%AE%20CTFL-0F766E?style=flat-square)](#)
-[![Repo Type: Public Architecture Case Study](https://img.shields.io/badge/Repo%20Type-Public%20Architecture%20Case%20Study-059669?style=flat-square)](#)
+[![Type: Documentation & Architecture Guide](https://img.shields.io/badge/Type-Documentation%20%26%20Architecture%20Guide-059669?style=flat-square)](#)
+[![Codebase: Private / On Request](https://img.shields.io/badge/Codebase-Private%20%2F%20On%20Request-0F172A?style=flat-square)](#)
 
-> **Scope & IP Notice:** This public repository is a documentation-only architecture case study. All proprietary source code, the shared enterprise prompt/accessibility core (`framework/`), and client-specific test artifacts are intentionally excluded to respect corporate intellectual property and client confidentiality.
+A master template and architectural framework for Android and iOS mobile applications powered by **Maestro + Appium + AI Agents**. The core engine resides in the `framework/` submodule, while the workspace is engineered to scaffold isolated test automation repositories for new mobile products and enforce deterministic execution, selector reliability, and false-pass prevention.
 
----
+Includes a ready-to-run **Demo Application (SauceLabs My Demo App)** flow specification for setup verification.
 
-## 1. Problem Statement
-
-AI agents can scaffold Maestro and Appium mobile UI flows in seconds, yet naive AI-generated test suites routinely break in production QA pipelines due to three recurring failure modes:
-
-1. **False Passes (Green-Looking Broken Tests):** An LLM-authored flow launches an app, taps through screens without meaningful assertions, captures a black/blank frame during splash transitions, or re-asserts duplicate elements—returning exit code `0` in CI while verifying nothing.
-2. **Brittle & Non-Clickable Selectors:** Interactive recorders and LLMs frequently emit `text:` + `index:` selectors on non-clickable labels or fixed percentage coordinates (`point: "X%,Y%"`). On real devices, tapping a `clickable=false` title fails silently, and above-the-fold assumptions break across screen heights.
-3. **Zero Project & Secret Isolation:** Teams adding multiple mobile products into a single automation folder risk cross-app credential leakage, conflicting App IDs, and broken local setups across Windows and macOS workstations.
-
-This case study documents the engineering guardrails, two-layer audit pipeline, multi-project repository factory, and Windows/Android execution hardening designed to solve those three problems end to end.
+> **Scope & IP Notice:** This public repository serves as the documentation and architecture guide for the workspace. Full source scripts and the proprietary enterprise core (`framework/`) are maintained in private repositories and can be demonstrated in a live walkthrough upon request.
 
 ---
 
-## 2. Architecture
+## 1. Operating Principles & Scope
+
+* **Automation Driven by Analysis, APK/IPA & Test Data:** Reads Jira/Xray analysis issues, acceptance criteria, APK/IPA packages, and `docs/data.md` test data to execute tests on real devices/emulators and generate reusable Maestro `.yaml` flows.
+* **Pre-Automation Triage:** Filters Jira/Xray CSV exports to separate automatable scenarios from manual-only or environment-dependent cases (`/qa-manual-review`, `tc-convert.py`).
+* **Live Selector Discovery:** While navigating live screens, the `collect` trigger extracts `id`, `text`, and relational selectors and records them in `docs/ui-testing-catalog.md`.
+* **Explore vs. Stable Regression (Verify):** `flows/explore/` permits self-healing during flow discovery; under `flows/verify/`, broken regression steps are never masked—they fail explicitly and capture screenshot evidence.
+* **Design Comparison:** Compares Figma specifications linked in analysis documents against live application screenshots.
+* **Accessibility (WCAG / a11y) Auditing:** Executes Deque Axe rules + accessibility tree checks in a single Appium session (`/a11y-full-appium`) alongside live TalkBack verification (`/a11y-talkback-appium`).
+* **Evidence-Backed Reporting:** Generates screenshot-backed Markdown summaries, **Allure HTML** reports (`/allure-report`), and **Xray Cloud JSON** payloads (`/generate-xray-result`).
+
+### Engine Division (Maestro vs. Appium)
+
+* **Maestro:** Executes daily UI and functional regression suites *(Appium does not need to be running for standard UI flows)*.
+* **Appium 2:** Used for accessibility audits (WCAG / Axe / accessibility tree / live TalkBack) and `page_source` inspection.
+
+### Selector (Locator) Standard
+
+* **Priority Order:** `id:` → `text:` (accessibility label) → relational (`below:`, `rightOf:`) → `point:` as a last resort.
+* **Usage Rule:** For tap actions (`tapOn`), target the `clickable=true` container's `id:` *(immune to copy/locale changes)*; for assertions (`assertVisible`), pair **`id:` + `text:`** *(right element + right value)*. Enforced from step one via `.claude/skills/locator-standards/SKILL.md`.
+
+### Run Verification (False-Pass Prevention)
+
+* **Static Audit (`test:audit ▶` or `scripts/audit-flow.py`):** Intentionally opt-in rather than running after every regression cycle (to keep daily execution fast). Triggered manually on newly authored or updated flows via `test:audit ▶`, `.\scripts\run-test.ps1 -Audit`, or `python scripts/audit-flow.py <target>` to catch missing assertions, consecutive duplicate checks, fragile selectors, and black/blank screenshots.
+* **AI Visual Audit (`/verify-run`):** `.claude/skills/verify-run/SKILL.md` performs a read-only comparison of captured screenshots, YAML assertions, and test-case expected outcomes, issuing a strict verdict: `CONFIRMED PASS`, `FALSE PASS RISK`, `FAIL`, or `UNVERIFIED`.
+
+### Out-of-Scope & Non-Automatable Scenarios
+
+* **Hardware, Security & External Systems (`Manual-Only`):** NFC, real biometrics (fingerprint / Face ID), Bluetooth, live camera/KYC *(without a mock camera)*, `FLAG_SECURE` screens *(produce black screenshots)*, CAPTCHA/anti-bot checks, live SIM SMS OTP *(without test OTP/API)*, external 3D Secure / government portal approvals, and audio/vibration quality checks.
+* **Mock / Data-Dependent (`Likely Blocked`):** Backend error states requiring mocks or proxies (500, timeout, custom empty states), transient spinner/loading indicators, and prerequisite states not creatable via UI *(blocked accounts, custom limits, etc.)*.
+* **Out-of-Scope Test Types:** Canvas/WebGL/3D game rendering, elements lacking both `id` and accessibility labels, performance/load/battery/security (pentest) testing, and direct API/database assertions.
+* **Environment & Tool Constraints:**
+  * **iOS Test Execution:** Cannot run directly on Windows (even with a physical iPhone attached) due to Apple's Xcode requirement; requires macOS, a CI Mac runner, or a cloud device (e.g., Maestro Cloud / BrowserStack). *(iOS project structure and `.yaml` flows can still be authored on Windows.)*
+  * **Device Screen:** Tests cannot execute on locked or sleeping devices; the screen must remain unlocked.
+  * **Design Comparison:** Automated comparison currently supports Figma out of the box; Zeplin screens require an external API/MCP bridge *(or manual screenshot download and comparison)*.
+
+> Running `/qa-manual-review <csv>` before execution automatically classifies these scenarios as `Manual-Only` or `Likely Blocked`.
+
+---
+
+## 2. Architecture Flow, Directory Layout & Core Rules
 
 ```mermaid
 flowchart TB
     subgraph Factory["1. Multi-Project Repo Factory"]
-        TPL["📦 Master Automation Template"] --> GEN["🏗️ Cross-Platform Repo Generator (create-project.py)"]
+        TPL["📦 Master Automation Template"] --> GEN["🏗️ Cross-Platform Generator (create-project.py)"]
         GEN --> ISO["🔒 Isolated Project Repo (TODO Placeholders + Bootstrap Scripts)"]
     end
 
@@ -45,7 +75,7 @@ flowchart TB
 
     subgraph Gate["3. Two-Layer False-Pass Prevention Gate"]
         ART --> L1["🛡️ Layer 1: Deterministic Static & Pillow Pixel Audit (audit-flow.py)"]
-        L1 -- "0 Findings" --> L2["🧠 AI / LLM: Layer 2 Read-Only Visual & Mutation Audit (/verify-run)"]
+        L1 -- "0 Findings" --> L2["🧠 AI / LLM: Layer 2 Read-Only Visual Audit (/verify-run)"]
         L1 -- "Static / Black-Frame Fail" --> REJ["🚫 FAILED_AUDIT"]
         L2 -- "CONFIRMED PASS" --> RPT["📊 Allure HTML & Xray Cloud JSON Deliverables"]
         L2 -- "FALSE PASS RISK / FAIL" --> REJ
@@ -55,109 +85,219 @@ flowchart TB
     class LLM_AUTH,L2 aiNode
 ```
 
-*Note: Highlighted nodes (`AI / LLM: Flow Authoring` and `AI / LLM: Layer 2 Read-Only Visual & Mutation Audit`) represent the **AI / LLM-powered stages**, while the remaining nodes enforce deterministic repo isolation, device execution hardening, static/pixel rules, and structured test reporting.*
+*Note: Highlighted nodes (`AI / LLM: Flow Authoring` and `AI / LLM: Layer 2 Read-Only Visual Audit`) represent the **AI / LLM-powered stages**, while the remaining nodes enforce deterministic repository isolation, device runner hardening, static/pixel checks, and structured reporting.*
+
+```text
+mobile-test-automation/
+├── framework/                        # Read-only Git submodule (core prompt & a11y engine)
+│   ├── prompts/                      # 13 core task templates executed by the AI agent
+│   ├── scripts/                      # Reporting, a11y tree, and screen annotation scripts
+│   └── PROVIDER.md                   # AI provider bootstrap rules
+├── demo/                             # Ready-to-run demo app (SauceLabs My Demo App)
+│   ├── package/mda-2.3.0-27.apk      # Target APK (downloaded from SauceLabs Releases)
+│   ├── flows/verify/                 # Verified sample flow (sample-catalog.yaml)
+│   └── docs/                         # Demo selector catalog (ui-testing-catalog.md)
+├── <your-app-name>/                  # Target application workspace (e.g., shopapp/)
+│   ├── package/                      # Application APK / IPA builds
+│   ├── docs/                         # ui-testing-catalog.md, ui-testid-helper.md, data.md, figma.md
+│   ├── flows/                        # verify/ (stable regression) and explore/ (discovery) flows
+│   ├── test-cases/                   # Test case specs pulled from Xray
+│   └── test-results/                 # Reports, screenshots, Allure, and Xray outputs
+├── .claude/
+│   ├── skills/                       # demo/SKILL.md, locator-standards/SKILL.md, verify-run/SKILL.md
+│   └── commands/                     # /ui-test-maestro, /orch-maestro, /new-project, /verify-run, etc.
+├── scripts/
+│   ├── create-project.py             # Scaffolds an isolated project repo from the master template
+│   ├── new-project.ps1               # Interactive Windows wizard for new projects
+│   ├── start-emulator.ps1            # Launches Android emulator with deterministic GPU/display settings
+│   ├── run-test.ps1                  # Detects target device/APK and executes Maestro flows
+│   ├── audit-flow.py                 # Validates YAML rules and screenshot integrity
+│   └── check-setup.sh                # Verifies local environment prerequisites
+├── tc-convert.py                     # Converts Jira/Xray CSV exports to step-level flat CSV
+├── CLAUDE.md                         # AI agent rules, locator standards, and new-project policy
+├── SETUP.md                          # Windows and macOS workstation setup guide
+└── WORKFLOW.md                       # Team branching, test execution, and PR workflow
+```
+
+> **Critical Rule:** `framework/` is a shared submodule. Direct edits or commits inside `framework/` are prohibited; updates are pulled via `git submodule update --remote --merge`.
 
 ---
 
-## 3. Key Engineering Decisions
+## 3. Quick Start (QA Setup)
 
-| Decision Area | Chosen Approach | Rejected Alternative | Engineering Rationale |
+### 3.1. Clone the Repository & Create the Python Environment
+
+```bash
+git clone --recursive <repo-url>
+# If the submodule directory is empty:
+git submodule update --init --recursive
+```
+
+* **Windows (PowerShell):**
+  ```powershell
+  python -m venv venv
+  .\venv\Scripts\Activate.ps1
+  pip install -r requirements.txt
+  ```
+* **macOS / Linux:**
+  ```bash
+  python3 -m venv venv
+  source venv/bin/activate
+  pip install -r requirements.txt
+  ```
+
+### 3.2. Generate AI Command Stubs & Verify the Environment
+
+```bash
+bash framework/generate-provider-prompts.sh CLAUDE .claude/commands/
+scripts/check-setup.sh
+```
+
+* An exit status of `0` indicates the environment is ready. Follow any remediation prompts or refer to `SETUP.md`.
+
+---
+
+## 4. Demo Project & Test Execution Steps
+
+**SauceLabs My Demo App** (`com.saucelabs.mydemoapp.android`) is pre-configured for setup verification:
+
+* **APK Package:** Download `mda-2.3.0-27.apk` from [SauceLabs Releases](https://github.com/saucelabs/my-demo-app-android/releases) into `demo/package/mda-2.3.0-27.apk`
+* **Verified Sample Flow:** `demo/flows/verify/sample-catalog.yaml`
+* **Selector Catalog:** `demo/docs/ui-testing-catalog.md`
+* **App Context (Skill):** `.claude/skills/demo/SKILL.md`
+
+### 4.1. Device Connection
+
+* **Physical Android Phone:**
+  1. With the cable unplugged, tap *Settings > About Phone > Build Number* 7 times to enable **Developer Options**.
+  2. Enable **USB Debugging** and **Stay awake** so the screen stays active during runs.
+  3. Unlock the phone, plug in the USB cable, select **PTP (Photo Transfer)** (or MTP) from the notification bar, and accept the RSA prompt *(on Windows, install the vendor USB/ADB driver if the device is not listed)*.
+* **Emulator (Windows):** Launch the pre-configured emulator from VS Code **NPM SCRIPTS → `emu:start` ▶** (or `Ctrl+Shift+B`).
+* **Verify Connection (from repository root):**
+  ```bash
+  adb devices        # Expected output: "<serial>  device"
+  maestro --version
+  ```
+
+### 4.2. Install the Demo Application
+
+> Run all commands from the **project root** (`mobile-test-automation`); do not `cd` into `demo/`.
+
+```bash
+adb install -r demo/package/mda-2.3.0-27.apk
+```
+
+### 4.3. Execution Commands
+
+* **One-Click Execution (Windows):** VS Code **NPM SCRIPTS → `demo:run` ▶** (or `.\scripts\run-test.ps1` from terminal).
+* **Direct CLI Execution:**
+  ```bash
+  maestro test demo/flows/verify/sample-catalog.yaml
+  ```
+* **Via AI Assistant:**
+  ```text
+  /demo
+  /ui-test-maestro sample-catalog
+  ```
+* **Live Selector Collection:** Run `/demo` followed by `/collect-locators-maestro`, navigate through screens, and trigger `collect` to update the catalog.
+
+### 4.4. Verified Steps in `sample-catalog.yaml`
+
+| Step | Action Performed | Assertion Verified | Screenshot |
 | :--- | :--- | :--- | :--- |
-| **Explore vs. Verify Contract** | Strict separation between `flows/explore/` (self-healing allowed) and `flows/verify/` (self-healing forbidden) | Letting agents self-heal selectors during regression execution | Regression failures are product or contract signals; mutating selectors mid-run hides real regressions behind a false green build. |
-| **Two-Layer False-Pass Gate** | Layer 1 deterministic static + Pillow pixel check paired with Layer 2 read-only visual agent audit and optional `--mutate` proof | Relying on `maestro test` exit status alone | Static heuristics catch structural gaps (`0` assertions, `point:` abuse, black frames) instantly; visual review confirms real UI alignment. |
-| **Locator Priority Standard** | Runtime-verified `id:` + `text:` on `clickable=true` containers with `scrollUntilVisible` | Accepting default `text:`/`index:` tool suggestions | Resource IDs paired with expected copy anchor tests against layout/locale shifts and avoid non-clickable text nodes. |
-| **Multi-Project Repo Factory** | Cross-platform generator scaffolding isolated `<key>-ai-automation` repos with `TODO(<key>)` placeholders | Shared monorepo holding multiple products together | Enforces strict IP/credential boundaries per app and gives every team member an identical bootstrap workflow. |
-| **Manual Opt-In Audit** | Explicit post-authoring audit trigger (`-Audit` / `/verify-run`) on new or modified flows | Running full audit heuristics on every routine regression run | Avoids adding overhead to stable regression loops while gating every AI-written test before approval. |
-| **Windows / Android Hardening** | API 35 `QA_API_35` + `-gpu host` + `window.scale = -1`, smart USB/emulator selector, Maestro session-lock cleaner | Default API 37 software rendering and naive `adb` device selection | Eliminates 100% CPU freezes, HiDPI black clipping, accidental TV/network ADB targeting, and Windows Java file-lock crashes. |
+| **Launch** | Launches app with clean state (`clearState: true`) | `"Products"` heading is visible | `step1_products_catalog` |
+| **Product Selection** | Taps the first product image (`productIV`, `index: 0`) | Product detail screen opens | — |
+| **Detail & Scroll** | Verifies `"Sauce Labs Backpack"` title and scrolls down | `cartBt` (`Add to cart`) is visible | `step2_product_detail` |
+| **Add to Cart** | Taps the `cartBt` button | Header cart counter `cartTV` updates to **`1`** | `step3_added_to_cart` |
+| **Cart Verification** | Taps the cart icon (`cartRL`) | `My Cart` (`productTV`), `Sauce Labs Backpack` (`titleTV`), and quantity **`1`** (`noTV`) are visible | `step4_cart_verified` |
+
+> Post-run screenshots and debug hierarchy dumps are stored under `~/.maestro/tests/<latest-run>/`.
 
 ---
 
-## 4. Deep Dive: Two-Layer False-Pass Prevention
+## 5. Creating a New Project Repository (Isolated Repo Model)
 
-To prevent an AI test author from grading its own work, verification is split into a deterministic script and an independent read-only reviewer.
+When onboarding a new mobile product, instead of stacking folders inside the master template, an independent `<key>-ai-automation` repository is scaffolded. Existing `demo/` and current app folders are excluded by default (unless `--include-demo` is passed), while `framework/` and `.claude/skills/locator-standards/` rules are preserved.
 
-### Layer 1 — Static & Pixel Integrity Audit (`audit-flow.py`)
+* **3 Required Inputs:**
+  1. `key` (`$APP_KEY`): lowercase letters, digits, `-` or `_` (e.g., `shopapp`)
+  2. `name` (`$APP_NAME`): display name (e.g., `ShopApp Mobile`)
+  3. `app-id` (`$APP_ID`): Android package name or iOS bundle ID (e.g., `com.example.shopapp`)
+* **Optional Inputs:** `platform` (`android`/`ios`/`both`, default `android`), `ios-bundle-id`, `wcag` (`A`/`AA`/`AAA`, default `AA`), `apk`/`ipa` path, `remote` (Git URL), `xray-client-id`/`secret`, `axe-project-id`.
 
-Runs with zero external YAML dependencies (`utf-8-sig` safe) and checks every `verify` flow against structural and visual evidence rules:
+### Scaffolding Methods
 
-* Ensures `clearState: true` or deterministic app start state.
-* Flags flows with zero assertions (`assertVisible` / `extendedWaitUntil`).
-* Detects duplicate consecutive `assertVisible` checks and fixed coordinate taps (`point: "X%,Y%"`).
-* Cross-references the app selector catalog using column-aware parsing to catch taps on `clickable=false` nodes without false positives from comment columns.
-* Inspects captured PNGs with Pillow to reject black/blank frames captured during loading states.
+* **Via AI Assistant:** `/new-project`
+* **Via Windows Wizard:** `.\scripts\new-project.ps1`
+* **Via CLI:**
+  ```bash
+  python scripts/create-project.py --key shopapp --name "ShopApp Mobile" --app-id com.example.shopapp --platform android --wcag AA
+  ```
 
-#### Sample Passing Audit Output
+### Onboarding Steps for QA Engineers
 
-```text
-$ python scripts/audit-flow.py demo/flows/verify/sample-catalog.yaml --no-screenshots
+1. Clone the generated repository: `git clone --recursive <new-repo-url>`
+2. Run the environment bootstrap script:
+   * Windows: `.\scripts\setup-env.ps1`
+   * macOS / Linux: `bash scripts/setup-env.sh`
+3. Populate `TODO(<key>)` placeholders in `.claude/skills/<key>/SKILL.md` and `<key>/docs/data.md`.
+4. Activate `/<key>` in your AI assistant and run the initial smoke test (`maestro test <key>/flows/verify/smoke-launch.yaml`).
 
-[VERIFIED] demo/flows/verify/sample-catalog.yaml
-  All static rules and evidence checks passed.
-```
+### Alternative: Adding an Application Inside an Existing Repo
 
-#### Sample Failing Audit Output (Catching a False Pass)
+If multiple apps share one repository:
 
-```text
-$ python scripts/audit-flow.py shopapp/flows/verify/checkout-smoke.yaml
-
-[FAILED_AUDIT] shopapp/flows/verify/checkout-smoke.yaml
-  - Missing assertion: flow exits 0 with no assertVisible or extendedWaitUntil check.
-  - Fragile selector: tapOn uses fixed coordinate point: "52%,84%".
-  - Black/blank frame detected: shopapp/test-results/screenshots/step1_cart.png (stddev=0.00).
-```
-
-### Layer 2 — Independent Read-Only Visual & Mutation Audit (`/verify-run`)
-
-The `/verify-run` reviewer never edits flow files. It compares captured screenshots against YAML assertions and manual test-case expected results, and supports an optional `--mutate` mode that runs a temporary copy with an intentionally invalid expectation (`"__INVALID__"`) to prove the assertion genuinely fails when UI state diverges.
-
-```text
-=== /verify-run Audit Verdict ===
-Target : shopapp/flows/verify/catalog-to-cart.yaml
-Layer 1: [VERIFIED] 0 static or black-frame findings
-Layer 2: Screenshots step1..step4 visually match asserted IDs, copy, and badge count ("1")
-Mutate : Temporary copy failed as expected when expected count was mutated to "__INVALID__"
-Result : CONFIRMED PASS
-```
-
-Possible verdicts are strictly constrained to: `CONFIRMED PASS`, `FALSE PASS RISK`, `FAIL`, and `UNVERIFIED`.
+1. Create directories: `mkdir -p <app-name>/flows/verify <app-name>/docs <app-name>/test-results/screenshots`
+2. Define `$APP_KEY` and `$APP_ID` inside `.claude/skills/<app-name>/SKILL.md`.
+3. Activate `/<app-name>` and run `/ui-test-maestro <test-case-key>`.
 
 ---
 
-## 5. Deep Dive: Locator Reliability & Real-World Findings
+## 6. Automation Command Reference
 
-Testing real flows against both physical Android hardware and Android emulators uncovered common failure patterns that shaped the locator standard:
-
-* **Non-Clickable Text vs. Clickable Container:** On product cards, `titleTV` carried `clickable=false` while the sibling `productIV` image container carried `clickable=true`. Tapping text passed the click event silently without navigating; checking `clickable=true` in the runtime catalog resolved the silent failure.
-* **Above-the-Fold Button Visibility:** On tall product imagery, `Add to cart` (`cartBt`) rendered below the viewport fold, causing immediate `assertVisible` checks to fail. Enforcing `scrollUntilVisible` before action steps made the flow screen-size invariant.
-* **Maestro Studio Defaults vs. Hardened Selectors:** Visual studio pickers often suggest bare `text:` + `index:` (for example, `index: 1` on accessibility strings). Standardizing on `id:` combined with `text:` makes flows self-documenting and resilient to sibling reordering.
-* **Deterministic State & End-to-End Verification:** Replacing duplicate assertions with `clearState: true`, explicit cart badge verification (`cartTV` == `"1"`), and full cart screen validation (`My Cart`, product title, item count `1`) removed false confidence from the checkout smoke path.
-
----
-
-## 6. Deep Dive: Windows / Android Execution Hardening
-
-Running Maestro and Android emulators reliably on Windows 11 QA workstations required solving several platform-specific failure modes:
-
-* **Emulator Render Stability & HiDPI Clipping:** API 37 images triggered host RAM exhaustion warnings (`16076 MiB < 16384 MiB`), software SwiftShader rendering locked CPU at 100%, and forced HiDPI scaling overrides clipped 20% of the screen into black bars. Pinning the workspace baseline to **API 35 (`QA_API_35`)** with `-gpu host`, `showDeviceFrame = no`, and `window.scale = -1` restored fast, unclipped rendering.
-* **Smart Target Selection (`IP:PORT` Exclusion):** In hybrid home/office networks, wireless ADB devices (such as Android TV boxes on `192.168.x.x:5555`) appear in `adb devices`. The runner prioritizes local emulators (`emulator-*`) and USB physical devices while ignoring `IP:PORT` network targets unless explicitly requested.
-* **Maestro Session File-Lock Recovery:** Concurrent `maestro mcp` Java background processes occasionally hold a Windows file lock on `~/.maestro/sessions`, triggering `java.io.IOException` during CLI runs. A pre-flight session-lock cleanup step clears stale Maestro locks cleanly before launching tests.
-* **PowerShell 5.1 & Windows Git Cleanup:** All `.ps1` scripts use UTF-8 with BOM (`utf-8-sig`) to prevent Windows PowerShell 5.1 CP1254 parser corruption on Unicode characters, and the repo generator includes read-only `.git/objects` permission handling (`stat.S_IWRITE`) compatible across Python 3.9–3.12+.
+| Command | Purpose |
+| :--- | :--- |
+| `/new-project` | Scaffolds an isolated `<key>-ai-automation` repository and bootstrap scripts from the master template. |
+| `/verify-run [target]` | Performs a read-only audit on YAML flows and latest run screenshots to flag false-pass risks. |
+| `/<app-name>` | **Mandatory First Step:** Loads the target app context (`$APP_KEY`, `$APP_ID`), e.g., `/demo`. |
+| `/ui-test-maestro <KEY>` | Executes and reports a single test scenario (Xray key or YAML name) step by step on device. |
+| `/orch-maestro [--analysis <DOC>]` | Orchestrates full suite execution across subagents and produces a consolidated report. |
+| `/collect-locators-maestro` | Captures live UI selectors via the `collect` trigger and updates the app's selector catalog. |
+| `/qa-manual-review <csv>` | Filters non-automatable scenarios (`Manual-Only` / `Likely Blocked`) from CSV exports before execution. |
+| `/a11y-full-appium` | Runs Deque Axe + Accessibility Tree (WCAG) checks in a single Appium session with a unified report. |
+| `/a11y-talkback-appium` | Verifies focus traversal and spoken announcements using live TalkBack screen reader navigation. |
+| `/allure-report` | Generates visual Allure HTML reports from JUnit XML outputs. |
+| `/generate-xray-result` | Packages execution outcomes and screenshots into Jira Xray Cloud import JSON. |
 
 ---
 
-## 7. Multi-Project Repository Factory
+## 7. Required Core Tools & Companion Docs
 
-Rather than accumulating client directories inside a single template repository, a dedicated generator scaffolds an isolated `<key>-ai-automation` repository from each project request:
+| Tool | Purpose | Windows Install | macOS Install |
+| :--- | :--- | :--- | :--- |
+| **Java JDK (17+ / 21 LTS)** | Maestro CLI & MCP, Appium MCP | `winget install Microsoft.OpenJDK.21` | `brew install openjdk@21` |
+| **Python (3.9+)** | Framework scripts & reporting | `winget install Python.Python.3.12` | `brew install python` |
+| **Node.js (18+ / 24 LTS)** | MCP servers & Appium | `winget install OpenJS.NodeJS.LTS` | `brew install node` |
+| **ADB Platform-Tools** | Android device communication | `winget install Google.PlatformTools` | `brew install android-platform-tools` |
+| **Maestro CLI** | UI flow execution | *Official ZIP / PATH* | `curl -fsSL get.maestro.mobile.dev \| bash` |
+| **Appium 2 + MCP** | Accessibility (a11y) audits | `npm install -g appium@2 appium-mcp` | `npm install -g appium@2 appium-mcp` |
+| **Allure CLI & jq** | HTML & JSON reporting | `winget install jqlang.jq` | `brew install allure jq` |
 
-* **Strict Boundary:** Excludes reference demos and unrelated product folders by default.
-* **Environment Bootstrap Included:** Generates cross-platform setup scripts (`setup-env.ps1` with UTF-8 BOM, `setup-env.sh` with LF), a pre-flight `check-setup.sh` validator, a tailored `smoke-launch.yaml`, and VS Code task shortcuts.
-* **Credential Hygiene:** Marks unpopulated integration fields (Jira Xray, Deque Axe, test accounts) with `TODO(<key>)` placeholders so secrets are never committed to the template.
+* Detailed machine setup: `SETUP.md`
+* Branching, execution, and PR process: `WORKFLOW.md`
+* AI agent rules and selector standards: `CLAUDE.md`
 
 ---
 
-## 8. Visual Evidence & Live Walkthrough
+## 8. Common Issues & Troubleshooting
 
-Sanitized emulator execution captures, runtime view-hierarchy checks, and audit reports are maintained under `assets/` as visual evidence is published. Because the core execution runtime and prompt/accessibility engine (`framework/`) remain proprietary, a full live walkthrough—covering emulator execution, `audit-flow.py`, `/verify-run`, and multi-project scaffolding—can be demonstrated during technical interviews upon request.
+* **`adb devices` shows empty:** Toggle USB Debugging off and back on while unplugged, reconnect with the screen unlocked, and switch USB mode to **PTP**; on Windows, install the manufacturer's USB/ADB driver if still undetected.
+* **Screen stays black or locked during tests:** Unlock the phone and enable *Developer Options > Stay awake*.
+* **`Flow path does not exist` error:** Do not `cd` into `demo/`; run `maestro test demo/flows/...` from the project root.
+* **`JAVA_HOME` error:** Verify the JDK path is configured via `$env:JAVA_HOME` (Windows) or `echo $JAVA_HOME` (macOS).
+* **`IOException` / file locked by another process:** Close open Maestro Studio or background Java `maestro` processes and delete `%USERPROFILE%\.maestro\sessions` (or use `.\scripts\run-test.ps1` / `demo:run ▶`).
+* **Locator not found on screen:** Check `<app>/docs/ui-testing-catalog.md`. For Flutter apps lacking `id:`, rely on `text:` accessibility labels or relational selectors (`below:`, `rightOf:`).
+* **Unintended changes inside `framework/`:** Reset the submodule with `git restore framework/`.
 
 ---
 
@@ -169,4 +309,4 @@ Sanitized emulator execution captures, runtime view-hierarchy checks, and audit 
 - **LinkedIn:** [linkedin.com/in/murat-puralıgil-720aa132](https://www.linkedin.com/in/murat-pural%C4%B1gil-720aa132)
 - **GitHub:** [github.com/muratpuraligil](https://github.com/muratpuraligil)
 
-> **Intellectual Property Notice:** © 2026 Murat Puralıgil. All Rights Reserved. This repository contains architectural documentation and anonymized technical examples for portfolio and technical interview review only. Underlying automation runners, prompt templates, and accessibility engines are proprietary and available for live walkthrough upon request.
+> **Intellectual Property Notice:** © 2026 Murat Puralıgil. All Rights Reserved. This repository provides architectural documentation and anonymized engineering guidelines for portfolio and technical interview review. Proprietary scripts, runner configurations, and core engines are available for live walkthrough upon request.
