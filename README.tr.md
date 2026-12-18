@@ -219,6 +219,12 @@ Android API 35 (`QA_API_35`) üzerinde çalışan uçtan uca `sample-catalog.yam
 
 ![Android API 35 emülatöründe doğrulanmış katalog koşumu](assets/emulator-run.png)
 
+### 4.6. Otomatik HTML Test Raporu
+
+Her koşum sonrasında `scripts/run-test.ps1` üzerinden `<app>/test-results/reports/` altına tarih/saat damgalı olarak kaydedilen adım adım HTML rapor (genel sonuç, akış sayaçları, toplam süre ve adım bazlı süreler).
+
+![Otomatik HTML test koşum raporu](assets/html-report.png)
+
 ---
 
 ## 5. Yeni Proje Reposu Oluşturma (İzole Repo Modeli)

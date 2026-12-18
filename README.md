@@ -219,6 +219,12 @@ End-to-end `sample-catalog.yaml` execution on Android API 35 (`QA_API_35`) showi
 
 ![Verified catalog execution on Android API 35 emulator](assets/emulator-run.png)
 
+### 4.6. Automated HTML Test Report
+
+Timestamped step-by-step HTML report generated under `<app>/test-results/reports/` after each run via `scripts/run-test.ps1` (overall verdict, flow counters, total duration, and per-step timings).
+
+![Automated HTML test execution report](assets/html-report.png)
+
 ---
 
 ## 5. Creating a New Project Repository (Isolated Repo Model)
