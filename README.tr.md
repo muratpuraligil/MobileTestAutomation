@@ -313,6 +313,18 @@ Aynı depo altında birden fazla uygulama barındırılacaksa:
 
 ---
 
+## Güncel Durum ve Ölçekleme Yol Haritası
+
+| Alan | Bugün | Sonraki adım |
+| :--- | :--- | :--- |
+| **Ekip kullanımı** | Tek bir iş istasyonunda geliştirildi ve doğrulandı. Tek komutlu kurulum ve izole repo üreticisi ekip kullanımı için tasarlandı; henüz ortak bir ekipte denenmedi. | 2–3 QA mühendisiyle pilot yapıp kurulum süresi geri bildirimi toplamak. |
+| **CI** | Statik akış denetimi ve üretici duman testi her push ve pull request'te çalışır. Cihazlı koşumlar CI'da yok. | CI runner üzerinde gece emülatör koşumu, HTML raporlarının artifact olarak arşivlenmesi. |
+| **Kapsam** | Herkese açık bir demo uygulamada 3 verify akışı: 2 pozitif, 1 negatif. | Daha fazla negatif ve sınır senaryosu; iOS için macOS runner gerekir. |
+| **Koşucu taşınabilirliği** | Windows PowerShell koşucusu. | Windows, macOS ve Linux için ortak Python tabanlı koşucu. |
+| **Test case üretimi** | Elle yazım ve ardından iki katmanlı denetim. | Yerel panelden LLM test case üretim akışını tetikleyip seçilen case'leri otomasyona göndermek. |
+
+---
+
 ## 👤 Yazar ve Canlı Demo Talebi
 
 **Murat Puralıgil** — Staff Software QA Engineer | ISTQB® CTFL | Test & Business Analysis | AI Agents & Automation

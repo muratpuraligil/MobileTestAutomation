@@ -313,6 +313,18 @@ If multiple apps share one repository:
 
 ---
 
+## Current Status & Scaling Roadmap
+
+| Area | Today | Next step |
+| :--- | :--- | :--- |
+| **Team usage** | Built and proven on a single workstation. One-command onboarding and the isolated repo generator are designed for team use but have not run on a shared team yet. | Pilot with 2–3 QA engineers and collect setup-time feedback. |
+| **CI** | The static flow audit and a generator smoke test run on every push and pull request. Device runs are not in CI. | Nightly emulator run on a CI runner, HTML reports archived as artifacts. |
+| **Coverage** | 3 verify flows on a public demo app: 2 positive and 1 negative. | More negative and boundary cases; iOS requires a macOS runner. |
+| **Runner portability** | Windows PowerShell runner. | Python-based runner shared by Windows, macOS and Linux. |
+| **Test case generation** | Manual authoring followed by the two-layer audit. | Trigger an LLM test-case generation workflow from a local portal and send selected cases to automation. |
+
+---
+
 ## 👤 Author & Live Walkthrough
 
 **Murat Puralıgil** — Staff Software QA Engineer | ISTQB® CTFL | Test & Business Analysis | AI Agents & Automation
